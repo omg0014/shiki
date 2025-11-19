@@ -6,17 +6,18 @@ export class TwoslashIncludesManager {
   add(name: string, code: string): void {
     const lines: string[] = []
 
-    code.split('\n').forEach((l, _i) => {
+    for (const l of code.split('\n')) {
       const trimmed = l.trim()
 
       if (trimmed.startsWith('// - ')) {
-        const key = trimmed.split('// - ')[1].split(' ')[0]
+        // Extract key after '// - ' and before first space
+        const key = trimmed.slice(6).split(' ')[0]
         this.map.set(`${name}-${key}`, lines.join('\n'))
       }
       else {
         lines.push(l)
       }
-    })
+    }
     this.map.set(name, lines.join('\n'))
   }
 
@@ -36,12 +37,10 @@ export class TwoslashIncludesManager {
         const msg = `Could not find an include with the key: '${key}'.\nThere is: ${Array.from(this.map.keys())}.`
         throw new Error(msg)
       }
-      else {
-        toReplace.push([match.index, match[0].length, replaceWith])
-      }
+      toReplace.push([match.index, match[0].length, replaceWith])
     }
 
-    let newCode = code.toString()
+    let newCode = code
 
     // Go backwards through the found changes so that we can retain index position
     toReplace

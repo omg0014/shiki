@@ -67,7 +67,6 @@ export class JavaScriptScanner implements PatternScanner {
         cache?.set(p, e as Error)
         if (forgiving)
           return null
-        // console.error({ ...e })
         throw e
       }
     })
